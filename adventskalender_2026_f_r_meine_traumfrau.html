@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adventskalender 2026 ✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pine: {
+              800: '#11291f',
+              900: '#0a1a13',
+              950: '#050f0b',
+            },
+            burgundy: {
+              700: '#6d1624',
+              800: '#520e19',
+              900: '#38070e',
+              950: '#240308',
+            },
+            gold: {
+              100: '#fcf6ba',
+              200: '#f9e88b',
+              300: '#e5c05d',
+              400: '#c59b27',
+              500: '#9d7713',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            cinzel: ['"Cinzel"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Sanfter Schneefall Hintergrund */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fcf6ba 0%, #e5c05d 50%, #c59b27 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-border-glow {
+      box-shadow: 0 0 18px rgba(229, 192, 93, 0.28);
+    }
+    .gold-border-glow-lg {
+      box-shadow: 0 0 30px rgba(229, 192, 93, 0.48);
+    }
+    #scratch-canvas {
+      touch-action: none;
+      user-select: none;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(229, 192, 93, 0.3); }
+      50% { box-shadow: 0 0 28px rgba(229, 192, 93, 0.65); }
+    }
+    .advent-glow {
+      animation: pulseGlow 3.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-pine-950 text-amber-50 font-sans min-h-screen relative selection:bg-gold-400 selection:text-pine-950 pb-24">
+
+  <!-- Schnee Canvas Layer -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Top-Leiste für Admin / Ehemann (Testmodus & Reset) -->
+  <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 pt-3 flex justify-end items-center gap-3 text-xs">
+    <label for="test-mode-toggle" class="cursor-pointer bg-pine-900/70 hover:bg-pine-800/80 border border-amber-900/50 px-3 py-1.5 rounded-xl text-amber-300/80 flex items-center gap-2 select-none transition">
+      <input type="checkbox" id="test-mode-toggle" class="accent-gold-400 w-3.5 h-3.5 rounded cursor-pointer" onchange="toggleTestMode()">
+      <span>🔓 Testmodus (Alle Tage öffnen)</span>
+    </label>
+    <button onclick="openResetConfirm()" class="bg-burgundy-950/70 hover:bg-burgundy-900 border border-burgundy-700/50 px-3 py-1.5 rounded-xl text-amber-300/70 hover:text-white transition">
+      ↺ Reset
+    </button>
+  </div>
+
+  <!-- Haupt-Container -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-3">
+
+    <!-- Header-Bereich -->
+    <header class="text-center py-5 border-b border-amber-900/40">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-burgundy-900/70 border border-gold-400/40 text-gold-200 text-xs tracking-wider uppercase font-semibold mb-3">
+        <span>✨ Dezember 2026 • Für Toni & Rosas Mama ✨</span>
+      </div>
+      <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-white mb-2">
+        Dein persönlicher <span class="gold-gradient-text italic font-serif">Adventskalender</span>
+      </h1>
+      <p class="text-amber-200/80 text-sm sm:text-base max-w-2xl mx-auto font-light">
+        Jeden Tag wartet ein goldenes Rubbellos auf dich. Setze deine Punkte taktisch ein – je höher dein Einsatz, desto größer die Chance auf Wellness, Me-Time & besondere Wünsche! 🎁
+      </p>
+
+      <!-- Punkte-Konto Anzeige -->
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+        <div class="bg-gradient-to-r from-pine-900/95 via-burgundy-950/95 to-pine-900/95 backdrop-blur-md border border-gold-400/50 px-6 py-3 rounded-2xl flex items-center gap-3.5 gold-border-glow">
+          <span class="text-3xl">🪙</span>
+          <div class="text-left">
+            <span class="text-[11px] text-amber-300/80 uppercase font-semibold tracking-wider block">Dein aktuelles Punkte-Guthaben</span>
+            <div class="flex items-baseline gap-1.5">
+              <span id="points-display" class="text-2xl sm:text-3xl font-bold font-cinzel text-gold-200">2400</span>
+              <span class="text-xs text-amber-200/70 font-medium">Punkte</span>
+            </div>
+          </div>
+        </div>
+
+        <a href="#schatzkiste-section" class="bg-pine-900/80 hover:bg-pine-800 text-amber-100 border border-gold-400/30 px-5 py-3.5 rounded-2xl flex items-center gap-2.5 transition duration-200 text-sm font-medium shadow-md hover:border-gold-300">
+          <span class="text-xl">💎</span>
+          <span>Zur Schatzkiste</span>
+          <span id="inventory-badge" class="ml-1 bg-burgundy-700 text-gold-200 text-xs px-2.5 py-0.5 rounded-full font-bold">0</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Legende -->
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-amber-200/75">
+      <div class="flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-gold-400 to-gold-100 inline-block border border-gold-300"></span>
+        <span>Adventssonntage (6., 13., 20. Dez) & Heiligabend</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-emerald-700/80 inline-block border border-emerald-400/50"></span>
+        <span>Freigerubbelt</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-pine-900/90 inline-block border border-amber-500/50"></span>
+        <span>Bereit zum Öffnen</span>
+      </div>
+    </div>
+
+    <!-- Kalender Grid: 24 Türchen -->
+    <main class="mt-7">
+      <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
+        <!-- Dynamisch generiert via JS -->
+      </div>
+    </main>
+
+    <!-- ================= SCHATZKISTE (GUTSCHEIN-ÜBERSICHT UNTEN) ================= -->
+    <section id="schatzkiste-section" class="mt-14 pt-8 border-t border-amber-900/40">
+      <div class="bg-gradient-to-b from-pine-900/80 to-pine-950/90 border border-gold-400/35 rounded-3xl p-5 sm:p-8 shadow-2xl gold-border-glow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-amber-900/40">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">💎</span>
+            <div>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Deine Gutschein-Schatzkiste</h2>
+              <p class="text-xs sm:text-sm text-amber-200/75">Hier sammeln sich alle deine Gewinne. Hake sie einfach ab, wenn wir sie eingelöst haben!</p>
+            </div>
+          </div>
+          <div class="text-xs text-gold-300/90 bg-burgundy-950/70 border border-gold-400/30 px-3.5 py-2 rounded-xl self-start sm:self-center">
+            ✨ Unbegrenzt gültig
+          </div>
+        </div>
+
+        <!-- Gutschein-Liste -->
+        <div id="treasure-chest-list" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Wird dynamisch befüllt -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ================= MODAL: EINSATZ WÄHLEN ================= -->
+  <div id="bet-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-pine-900 via-pine-950 to-burgundy-950 border border-gold-400/50 w-full max-w-lg rounded-3xl p-6 sm:p-7 shadow-2xl relative gold-border-glow text-center max-h-[92vh] overflow-y-auto">
+      
+      <button onclick="closeModal('bet-modal')" class="absolute top-4 right-4 text-amber-300/60 hover:text-white p-2 text-xl font-bold transition">✕</button>
+
+      <div class="inline-block px-3.5 py-1 bg-burgundy-900/80 border border-gold-400/40 text-gold-200 text-xs rounded-full font-semibold uppercase tracking-wider mb-2" id="bet-day-badge">
+        Tag 1
+      </div>
+
+      <h2 id="bet-modal-title" class="text-2xl sm:text-3xl font-serif font-bold text-white mb-1.5">Türchen öffnen</h2>
+      <p id="bet-modal-desc" class="text-xs sm:text-sm text-amber-200/80 mb-4">
+        Wähle deinen Einsatz! Je mehr Punkte du setzt, desto höher steigen deine Chancen auf Mid- & High-Gewinne.
+      </p>
+
+      <!-- Bonus-Guthaben Banner (wird nur an den 2 Zufallstagen eingeblendet) -->
+      <div id="bonus-banner" class="hidden mb-4 bg-gradient-to-r from-amber-500/20 via-gold-400/30 to-amber-500/20 border border-gold-300 rounded-2xl p-3.5 text-center animate-pulse">
+        <div class="text-lg font-bold text-gold-200 font-serif">🎉 GLÜCKSTAG! +150 BONUS-PUNKTE! 🎉</div>
+        <p class="text-xs text-amber-100/90 mt-0.5">Dein Punkte-Konto wurde gerade automatisch um 150 Punkte aufgestockt!</p>
+      </div>
+
+      <!-- Advents-Special Hinweis (wird an den Adventssonntagen eingeblendet) -->
+      <div id="advent-special-banner" class="hidden mb-4 bg-burgundy-900/70 border border-gold-400/40 rounded-2xl p-3 text-xs text-gold-100">
+        🕯️ <strong>Adventssonntag-Special:</strong> Heute steckt in der Mid-Kategorie unser besonderes Advents-Highlight <em>„Wir bestellen indisch 🍛“</em>!
+      </div>
+
+      <!-- Punkte-Einsatz Steuerung -->
+      <div class="bg-pine-950/80 border border-amber-900/60 rounded-2xl p-4 mb-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-xs text-amber-300 uppercase tracking-wider font-semibold">Dein Einsatz heute:</span>
+          <span class="text-2xl font-cinzel font-bold text-gold-200" id="bet-amount-display">100 Punkte</span>
+        </div>
+
+        <!-- Slider -->
+        <input type="range" id="bet-slider" min="25" max="300" step="25" value="100" class="w-full accent-gold-400 cursor-pointer h-2 bg-pine-800 rounded-lg" oninput="updateBetOdds(this.value)">
+
+        <!-- Schnellwahl-Buttons -->
+        <div class="grid grid-cols-4 gap-2 mt-3" id="quick-bet-buttons">
+          <button type="button" onclick="setBetValue(50)" class="py-1.5 px-2 rounded-xl text-xs font-semibold bg-pine-900 hover:bg-pine-800 border border-amber-900/60 text-amber-200 transition">50 Pkt</button>
+          <button type="button" onclick="setBetValue(100)" class="py-1.5 px-2 rounded-xl text-xs font-semibold bg-pine-900 hover:bg-pine-800 border border-amber-900/60 text-amber-200 transition">100 Pkt</button>
+          <button type="button" onclick="setBetValue(150)" class="py-1.5 px-2 rounded-xl text-xs font-semibold bg-pine-900 hover:bg-pine-800 border border-amber-900/60 text-amber-200 transition">150 Pkt</button>
+          <button type="button" onclick="setBetValue(250)" class="py-1.5 px-2 rounded-xl text-xs font-semibold bg-pine-900 hover:bg-pine-800 border border-amber-900/60 text-amber-200 transition">250 Pkt</button>
+        </div>
+      </div>
+
+      <!-- Live Gewinnchancen Vorschau -->
+      <div class="bg-pine-900/50 border border-amber-900/40 rounded-2xl p-4 mb-5 text-left space-y-3">
+        <div class="flex items-center justify-between text-xs font-semibold text-amber-300/90 pb-1.5 border-b border-amber-900/40">
+          <span>Gewinnstufe & Beispiele</span>
+          <span>Deine Chance</span>
+        </div>
+
+        <!-- Basis -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="flex items-center gap-1.5 text-amber-100 font-medium">
+              <span>🍫</span> Basis: Sweet Treats (Immer dabei)
+            </span>
+            <span id="tier1-chance" class="font-cinzel text-amber-300 font-bold">45%</span>
+          </div>
+          <div class="w-full h-1.5 bg-pine-950 rounded-full overflow-hidden">
+            <div id="tier1-bar" class="h-full bg-amber-400/70 transition-all duration-200" style="width: 45%"></div>
+          </div>
+        </div>
+
+        <!-- Mid -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="flex items-center gap-1.5 text-amber-100 font-medium" id="mid-tier-label">
+              <span>💆‍♀️</span> Mid: Fußmassage, Kochen, Heißes Bad
+            </span>
+            <span id="tier2-chance" class="font-cinzel text-amber-200 font-bold">35%</span>
+          </div>
+          <div class="w-full h-1.5 bg-pine-950 rounded-full overflow-hidden">
+            <div id="tier2-bar" class="h-full bg-amber-300 transition-all duration-200" style="width: 35%"></div>
+          </div>
+        </div>
+
+        <!-- High -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="flex items-center gap-1.5 text-gold-200 font-semibold">
+              <span>👑</span> High: Ausschlafen, Atelier, Massage, Shopping…
+            </span>
+            <span id="tier3-chance" class="font-cinzel text-gold-300 font-bold">20%</span>
+          </div>
+          <div class="w-full h-1.5 bg-pine-950 rounded-full overflow-hidden">
+            <div id="tier3-bar" class="h-full bg-gradient-to-r from-gold-400 to-gold-100 transition-all duration-200" style="width: 20%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="closeModal('bet-modal')" class="flex-1 py-3 px-4 rounded-2xl bg-pine-900 hover:bg-pine-800 text-amber-200 text-sm font-medium transition">
+          Abbrechen
+        </button>
+        <button onclick="confirmBetAndStartScratch()" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-300 hover:from-gold-300 hover:to-gold-200 text-pine-950 text-sm font-bold shadow-lg transition flex items-center justify-center gap-2">
+          <span>Los rubbeln ✨</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL: INTERAKTIVES RUBBELLOS ================= -->
+  <div id="scratch-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-pine-900 via-pine-950 to-burgundy-950 border border-gold-400/60 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative gold-border-glow-lg text-center flex flex-col items-center">
+      
+      <div class="text-xs uppercase tracking-widest text-gold-300/90 font-bold mb-1" id="scratch-card-header">
+        Türchen Nr. 1
+      </div>
+      <h3 class="font-serif text-2xl font-bold text-white mb-1">Dein Glückslos</h3>
+      <p class="text-xs text-amber-200/75 mb-4">Rubbel mit dem Finger oder der Maus die goldene Folie frei!</p>
+
+      <!-- Rubbel-Karten Wrapper -->
+      <div class="relative w-full aspect-[4/3] max-w-[340px] rounded-2xl overflow-hidden border-2 border-gold-400/60 shadow-2xl bg-burgundy-900">
+        
+        <!-- Untere Schicht: Der eigentliche Gewinn -->
+        <div id="prize-layer" class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-gradient-to-tr from-burgundy-950 via-burgundy-900 to-pine-900">
+          <div id="prize-icon" class="text-5xl mb-2">🎁</div>
+          <span class="text-[11px] uppercase tracking-wider text-gold-300 font-bold px-2.5 py-0.5 rounded-full bg-black/30 border border-gold-400/30" id="prize-category">
+            Herzlichen Glückwunsch!
+          </span>
+          <h4 id="prize-title" class="font-serif text-lg sm:text-xl font-bold text-white mt-2 mb-1 leading-snug">Gewinntitel</h4>
+          <p id="prize-detail" class="text-xs text-amber-200/85 max-w-[270px] leading-relaxed">Detaillierte Beschreibung</p>
+        </div>
+
+        <!-- Obere Schicht: Canvas zum Freirubbeln -->
+        <canvas id="scratch-canvas" class="absolute inset-0 z-20 cursor-pointer"></canvas>
+
+      </div>
+
+      <!-- Fortschrittsbalken -->
+      <div class="w-full max-w-[340px] mt-4 flex items-center justify-between text-xs text-amber-200/75">
+        <span>Freigerubbelt:</span>
+        <span id="scratch-progress-text" class="font-cinzel font-bold text-gold-300">0%</span>
+      </div>
+      <div class="w-full max-w-[340px] h-2 bg-pine-900 rounded-full mt-1 overflow-hidden border border-amber-900/40">
+        <div id="scratch-progress-bar" class="h-full bg-gradient-to-r from-gold-400 to-amber-200 transition-all duration-150" style="width: 0%;"></div>
+      </div>
+
+      <!-- Button zum Speichern (erscheint nach Enthüllung) -->
+      <div id="scratch-action-container" class="w-full mt-5 opacity-0 pointer-events-none transition-all duration-300">
+        <button onclick="claimPrizeAndClose()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-200 text-pine-950 font-bold text-sm shadow-xl hover:brightness-110 transition flex items-center justify-center gap-2">
+          <span>💖 In meine Schatzkiste legen</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL: RESET BESTÄTIGUNG (ERSATZ FÜR confirm) ================= -->
+  <div id="reset-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="bg-pine-950 border border-burgundy-700 w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h3 class="font-serif text-xl font-bold text-white mb-2">Kalender wirklich zurücksetzen?</h3>
+      <p class="text-xs text-amber-200/80 mb-5 leading-relaxed">
+        Alle bisher geöffneten Türchen, gewonnenen Gutscheine und der Punktestand werden auf den Anfangszustand (2400 Punkte) zurückgesetzt.
+      </p>
+      <div class="flex gap-3">
+        <button onclick="closeModal('reset-modal')" class="flex-1 py-2.5 px-4 rounded-xl bg-pine-900 hover:bg-pine-800 text-amber-200 text-xs font-semibold transition">
+          Abbrechen
+        </button>
+        <button onclick="executeReset()" class="flex-1 py-2.5 px-4 rounded-xl bg-burgundy-700 hover:bg-burgundy-600 text-white text-xs font-bold transition">
+          Ja, zurücksetzen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Toast (Ersatz für alert) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-burgundy-900 border border-gold-400/80 text-gold-100 px-5 py-3 rounded-2xl shadow-2xl text-sm font-medium transition-all duration-300 opacity-0 pointer-events-none text-center max-w-[90vw]">
+    Hinweisnachricht
+  </div>
+
+  <script>
+    /* ============================================================================
+       🛠️ KONFIGURATION & GEWINN-LISTEN (HIER IM DEZEMBER EINFACH ANPASSEN!)
+       ============================================================================ */
+    const CONFIG = {
+      year: 2026,
+      startPoints: 2400,          // Startguthaben (im Schnitt 100 Punkte pro Tag)
+      bonusPointsAmount: 150,     // Höhe des Bonus-Guthabens an den 2 Zufallstagen
+      minBet: 25,                 // Minimaler Einsatz
+      maxBet: 300,                // Maximaler Einsatz
+      // Besondere Tage im Dezember 2026:
+      specialDays: {
+        6:  { label: "2. Advent & Nikolaus 🎅🕯️", isAdventSunday: true },
+        13: { label: "3. Advent 🕯️", isAdventSunday: true },
+        20: { label: "4. Advent 🕯️", isAdventSunday: true },
+        24: { label: "Heiligabend 🎄", isAdventSunday: false }
+      }
+    };
+
+    const PRIZES = {
+      // 1. BASIS-GEWINNE (Sweet Treats – immer als Basis-Stufe im Pool)
+      basis: [
+        {
+          id: "b1",
+          title: "Sweet Treat: Deine Lieblingsschokolade",
+          desc: "Kindergesichert vor Toni & Rosa versteckt – ganz allein für dich!",
+          icon: "🍫"
+        },
+        {
+          id: "b2",
+          title: "Sweet Treat: Feine Pralinen-Auswahl",
+          desc: "Eine kleine Genuss-Auswahl nur für deinen Feierabend.",
+          icon: "🍬"
+        },
+        {
+          id: "b3",
+          title: "Sweet Treat: Heißer Kaffee oder Tee aufs Sofa",
+          desc: "Frisch zubereitet und dir direkt an deinen Lieblingsplatz gebracht.",
+          icon: "☕"
+        },
+        {
+          id: "b4",
+          title: "Sweet Treat: Ein Stück Lieblingskuchen oder Gebäck",
+          desc: "Für die süße Pause zwischendurch.",
+          icon: "🍰"
+        },
+        {
+          id: "b5",
+          title: "Sweet Treat: Etwas Süßes aus deinem Geheimversteck",
+          desc: "Freie Auswahl aus der geheimen Nasch-Reserve.",
+          icon: "🍪"
+        }
+      ],
+
+      // 2. MID-GEWINNE (Reguläre Tage)
+      mid: [
+        {
+          id: "m1",
+          title: "Fußmassage (20 Min. pure Entspannung)",
+          desc: "Füße hochlegen und abschalten – ich übernehme den Rest.",
+          icon: "💆‍♀️",
+          repeatable: true
+        },
+        {
+          id: "m2",
+          title: "Du entscheidest, was wir essen – und ich koche es",
+          desc: "Dein Wunschgericht steht heute Abend auf dem Speiseplan.",
+          icon: "🍝",
+          repeatable: true
+        },
+        {
+          id: "m3",
+          title: "Ein heißes Bad ganz alleine",
+          desc: "Badezimmer-Ruhezone: Ich halte Toni & Rosa komplett fern.",
+          icon: "🛁",
+          repeatable: true
+        }
+      ],
+
+      // SONDER-MID-GEWINN FÜR DIE ADVENTS-SONNTAGE (6., 13., 20. Dezember)
+      adventSundayMid: {
+        id: "m_indian",
+        title: "Wir bestellen indisch 🍛",
+        desc: "Adventssonntag-Genuss ohne Kochen – wir bestellen dein indisches Lieblingsessen!",
+        icon: "🍛",
+        repeatable: true
+      },
+
+      // 3. HIGH-GEWINNE (Größere Wünsche & Me-Time)
+      high: [
+        {
+          id: "h1",
+          title: "Kopf- & Schultermassage",
+          desc: "Ausgiebige Nacken-, Kopf- und Schultermassage zum Runterkommen.",
+          icon: "✨",
+          repeatable: true
+        },
+        {
+          id: "h2",
+          title: "Du schläfst morgens weiter",
+          desc: "Ich übernehme morgens Toni & Rosa komplett – du bleibst liegen, solange du magst!",
+          icon: "😴",
+          repeatable: true
+        },
+        {
+          id: "h3",
+          title: "Professionelle Massage (sobald es geht)",
+          desc: "Wir buchen dir einen richtigen Massage-Termin außerhalb – ich halte dir den Rücken frei.",
+          icon: "🌸",
+          repeatable: false
+        },
+        {
+          id: "h4",
+          title: "2 Stunden Atelier ganz alleine für dich",
+          desc: "Zwei volle Stunden ungestörte Kreativ- und Me-Time im Atelier.",
+          icon: "🎨",
+          repeatable: true
+        },
+        {
+          id: "h5",
+          title: "Fotoalbum von Toni und Rosa",
+          desc: "Ein liebevoll gestaltetes Fotoalbum mit unseren schönsten Erinnerungen.",
+          icon: "📸",
+          repeatable: false
+        },
+        {
+          id: "h6",
+          title: "Gemeinsam Plätzchen backen",
+          desc: "Gemütliche Weihnachtsbäckerei – inklusive Teig naschen und anschließender Küchenreinigung durch mich.",
+          icon: "🎄",
+          repeatable: false
+        },
+        {
+          id: "h7",
+          title: "Budget für ein neues Lieblings-Oberteil (hochwertig)",
+          desc: "Ein richtig schönes, hochwertiges Oberteil ganz nach deinem Geschmack.",
+          icon: "👚",
+          repeatable: false
+        },
+        {
+          id: "h8",
+          title: "Frühstücksgutschein",
+          desc: "Entweder ein ausgiebiges Frühstück ans Bett oder gemütlich im Lieblingscafé.",
+          icon: "🥐",
+          repeatable: false
+        },
+        {
+          id: "h9",
+          title: "Kuschelige neue Hausschuhe",
+          desc: "Warme, gemütliche neue Hausschuhe für kalte Wintertage.",
+          icon: "🧸",
+          repeatable: false
+        }
+      ]
+    };
+
+    /* ============================================================================
+       APP-STATE & SPEICHERUNG (localStorage)
+       ============================================================================ */
+    const STORAGE_KEY = 'advent_2026_sester_v1';
+    let appState = {
+      points: CONFIG.startPoints,
+      openedDays: {},     // { 1: { day, prize, date, pointsSpent, redeemed, bonusAwarded } }
+      bonusDays: [],      // 2 zufällige Tage zwischen 3 und 21
+      bonusClaimedDays: [], // Tage, an denen der Bonus bereits gutgeschrieben wurde
+      testMode: false
+    };
+
+    let activeDay = null;
+    let currentBet = 100;
+    let selectedPrizeForScratch = null;
+    let isRevealing = false;
+    let scratchCanvas, scratchCtx;
+
+    // Erzeugt einmalig 2 zufällige Bonus-Tage zwischen Tag 3 und Tag 21 (nicht Heiligabend)
+    function generateBonusDays() {
+      const candidates = [];
+      for (let d = 3; d <= 21; d++) {
+        candidates.push(d);
+      }
+      // Fisher-Yates Shuffle
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+      return [candidates[0], candidates[1]].sort((a, b) => a - b);
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          appState = Object.assign(appState, JSON.parse(saved));
+        }
+      } catch (e) {
+        console.error("Fehler beim Laden:", e);
+      }
+
+      if (!Array.isArray(appState.bonusDays) || appState.bonusDays.length !== 2) {
+        appState.bonusDays = generateBonusDays();
+        saveState();
+      }
+
+      document.getElementById('test-mode-toggle').checked = !!appState.testMode;
+      updatePointsDisplay();
+      updateInventoryBadge();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error("Fehler beim Speichern:", e);
+      }
+      updatePointsDisplay();
+      updateInventoryBadge();
+    }
+
+    function updatePointsDisplay() {
+      document.getElementById('points-display').textContent = appState.points;
+    }
+
+    function updateInventoryBadge() {
+      const count = Object.keys(appState.openedDays).length;
+      document.getElementById('inventory-badge').textContent = count;
+    }
+
+    /* ============================================================================
+       DATUMSPRÜFUNG FÜR DEZEMBER 2026
+       ============================================================================ */
+    function isDayUnlocked(dayNumber) {
+      if (appState.testMode) return true;
+
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth(); // 11 = Dezember
+      const day = now.getDate();
+
+      // Wenn wir nach Dezember 2026 sind, sind alle Tage offen
+      if (year > CONFIG.year) return true;
+      // Vor Dezember 2026: alle Türchen noch verschlossen (außer im Testmodus)
+      if (year < CONFIG.year || month < 11) return false;
+
+      // Im Dezember 2026: Türchen bis zum heutigen Tag erlaubt
+      return dayNumber <= day;
+    }
+
+    /* ============================================================================
+       KALENDER-GRID RENDERN
+       ============================================================================ */
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      for (let day = 1; day <= 24; day++) {
+        const specialInfo = CONFIG.specialDays[day];
+        const isSpecial = !!specialInfo;
+        const isOpened = !!appState.openedDays[day];
+        const unlocked = isDayUnlocked(day);
+
+        const card = document.createElement('div');
+        card.className = `group relative rounded-2xl p-4 transition-all duration-300 flex flex-col justify-between cursor-pointer border ${
+          isOpened
+            ? 'bg-emerald-950/45 border-emerald-500/45 hover:border-emerald-400'
+            : isSpecial
+            ? 'bg-gradient-to-b from-burgundy-900/95 via-pine-900/95 to-pine-950/95 border-gold-400/75 advent-glow hover:scale-[1.03]'
+            : unlocked
+            ? 'bg-pine-900/85 border-amber-900/60 hover:border-gold-400/60 hover:bg-pine-800/90 hover:scale-[1.02]'
+            : 'bg-pine-950/65 border-amber-950/50 opacity-60 cursor-not-allowed'
+        }`;
+
+        card.onclick = () => handleDoorClick(day);
+
+        // Oberer Bereich
+        const topLabel = isSpecial
+          ? (day === 6 ? '2. Advent & Nikolaus' : specialInfo.label.replace(/🕯️|🎄|🎅/g, '').trim())
+          : 'Dezember';
+
+        const headerHtml = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] uppercase font-bold tracking-wider truncate ${isSpecial ? 'text-gold-300' : 'text-amber-300/70'}">
+              ${topLabel}
+            </span>
+            ${isOpened ? '<span class="text-[10px] bg-emerald-700/70 text-emerald-100 px-2 py-0.5 rounded-full font-bold shrink-0">✓ Offen</span>' : ''}
+            ${!isOpened && isSpecial ? '<span class="text-sm shrink-0">✨</span>' : ''}
+            ${!isOpened && !unlocked ? '<span class="text-xs text-amber-500/50 shrink-0">🔒</span>' : ''}
+          </div>
+        `;
+
+        // Zahl in der Mitte
+        const bodyHtml = `
+          <div class="my-3.5 text-center">
+            <span class="font-serif text-4xl sm:text-5xl font-extrabold ${
+              isSpecial ? 'gold-gradient-text' : isOpened ? 'text-emerald-300/90' : 'text-amber-100'
+            } block drop-shadow">
+              ${day}
+            </span>
+            ${isOpened
+              ? `<span class="text-[11px] text-amber-200/90 mt-1.5 block line-clamp-1 font-medium">${appState.openedDays[day].prize.title}</span>`
+              : isSpecial
+              ? `<span class="text-[11px] text-gold-200 font-semibold block mt-1">${specialInfo.label}</span>`
+              : `<span class="text-[10px] text-amber-300/50 font-light block mt-1">Rubbellos</span>`
+            }
+          </div>
+        `;
+
+        // Fußbereich
+        const footerText = isOpened ? "Gewinn ansehen 🎁" : unlocked ? "Jetzt rubbeln ✨" : `Ab ${day}. Dez`;
+        const footerHtml = `
+          <div class="text-center">
+            <span class="text-[11px] font-medium ${
+              isOpened ? 'text-emerald-300' : unlocked ? 'text-gold-300 group-hover:text-gold-200 underline decoration-gold-400/50' : 'text-amber-400/40'
+            }">
+              ${footerText}
+            </span>
+          </div>
+        `;
+
+        card.innerHTML = headerHtml + bodyHtml + footerHtml;
+        grid.appendChild(card);
+      }
+    }
+
+    function handleDoorClick(day) {
+      const isOpened = !!appState.openedDays[day];
+      const unlocked = isDayUnlocked(day);
+
+      if (isOpened) {
+        showWonPrizePreview(day, appState.openedDays[day].prize);
+        return;
+      }
+
+      if (!unlocked) {
+        showToast(`Türchen ${day} öffnet sich erst am ${day}. Dezember 2026! 🎄`);
+        return;
+      }
+
+      activeDay = day;
+      openBetModal(day);
+    }
+
+    /* ============================================================================
+       EINSATZ, BONUS-GUTHABEN & WAHRSCHEINLICHKEITS-LOGIK
+       ============================================================================ */
+    function getOddsForBet(points) {
+      // Einsatzspanne: 25 bis 300 Punkte
+      // Wenig Einsatz (50 Pkt): Basis ~65%, Mid ~25%, High ~10%
+      // Standard (100 Pkt): Basis ~45%, Mid ~35%, High ~20%
+      // Hoher Einsatz (200+ Pkt): Basis ~15-20%, Mid ~40-45%, High ~40-45%
+      const clamped = Math.max(CONFIG.minBet, Math.min(CONFIG.maxBet, points));
+      const t = (clamped - CONFIG.minBet) / (CONFIG.maxBet - CONFIG.minBet); // 0 bis 1
+
+      const highChance = Math.round(6 + t * 42);   // 6% bis 48%
+      const midChance = Math.round(22 + t * 22);   // 22% bis 44%
+      const basisChance = Math.max(8, 100 - highChance - midChance);
+
+      return { basis: basisChance, mid: midChance, high: highChance };
+    }
+
+    function openBetModal(day) {
+      const specialInfo = CONFIG.specialDays[day];
+      const isSpecial = !!specialInfo;
+
+      document.getElementById('bet-day-badge').textContent = isSpecial ? specialInfo.label : `Türchen ${day}. Dezember`;
+      document.getElementById('bet-modal-title').textContent = isSpecial ? `Festtags-Rubbellos` : `Türchen ${day} öffnen`;
+
+      // Bonus-Guthaben prüfen (wird einmalig an den 2 zufälligen Tagen beim Öffnen des Modals gutgeschrieben)
+      const bonusBanner = document.getElementById('bonus-banner');
+      if (appState.bonusDays.includes(day) && !appState.bonusClaimedDays.includes(day)) {
+        appState.points += CONFIG.bonusPointsAmount;
+        appState.bonusClaimedDays.push(day);
+        saveState();
+        bonusBanner.classList.remove('hidden');
+        fireCelebration();
+      } else if (appState.bonusDays.includes(day)) {
+        bonusBanner.classList.remove('hidden');
+      } else {
+        bonusBanner.classList.add('hidden');
+      }
+
+      // Adventssonntag-Sonderregel Banner & Label anpassen
+      const adventBanner = document.getElementById('advent-special-banner');
+      const midLabel = document.getElementById('mid-tier-label');
+      if (isSpecial && specialInfo.isAdventSunday) {
+        adventBanner.classList.remove('hidden');
+        midLabel.innerHTML = `<span>🍛</span> Mid-Special: <strong>Wir bestellen indisch!</strong>`;
+      } else {
+        adventBanner.classList.add('hidden');
+        midLabel.innerHTML = `<span>💆‍♀️</span> Mid: Fußmassage, Kochen, Heißes Bad`;
+      }
+
+      // Slider an aktuelles Guthaben anpassen
+      const slider = document.getElementById('bet-slider');
+      const maxAllowed = Math.max(CONFIG.minBet, Math.min(CONFIG.maxBet, appState.points));
+      slider.min = CONFIG.minBet;
+      slider.max = maxAllowed;
+
+      // Standard-Einsatz auf 100 setzen (oder weniger, falls Guthaben darunter liegt)
+      currentBet = Math.min(100, maxAllowed);
+      slider.value = currentBet;
+      updateBetOdds(currentBet);
+
+      openModal('bet-modal');
+    }
+
+    function setBetValue(val) {
+      const maxAllowed = Math.max(CONFIG.minBet, Math.min(CONFIG.maxBet, appState.points));
+      const target = Math.min(val, maxAllowed);
+      if (val > appState.points) {
+        showToast(`Du hast aktuell nur noch ${appState.points} Punkte verfügbar.`);
+      }
+      document.getElementById('bet-slider').value = target;
+      updateBetOdds(target);
+    }
+
+    function updateBetOdds(points) {
+      currentBet = parseInt(points, 10);
+      document.getElementById('bet-amount-display').textContent = `${currentBet} Punkte`;
+
+      const odds = getOddsForBet(currentBet);
+      document.getElementById('tier1-chance').textContent = `${odds.basis}%`;
+      document.getElementById('tier2-chance').textContent = `${odds.mid}%`;
+      document.getElementById('tier3-chance').textContent = `${odds.high}%`;
+
+      document.getElementById('tier1-bar').style.width = `${odds.basis}%`;
+      document.getElementById('tier2-bar').style.width = `${odds.mid}%`;
+      document.getElementById('tier3-bar').style.width = `${odds.high}%`;
+    }
+
+    // Wählt einen Gewinn aus einem Pool und bevorzugt noch nicht gezogene Gewinne
+    function pickSmartFromPool(pool) {
+      const wonIds = Object.values(appState.openedDays).map(entry => entry.prize.id);
+      const unplayed = pool.filter(item => !wonIds.includes(item.id));
+
+      if (unplayed.length > 0) {
+        return unplayed[Math.floor(Math.random() * unplayed.length)];
+      }
+      // Falls alle einmal dran waren, wiederholbare bevorzugen oder aus dem gesamten Pool ziehen
+      const repeatables = pool.filter(item => item.repeatable !== false);
+      const fallbackPool = repeatables.length > 0 ? repeatables : pool;
+      return fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+    }
+
+    // Auslosung des Gewinns
+    function drawPrize(day, betPoints) {
+      const odds = getOddsForBet(betPoints);
+      const specialInfo = CONFIG.specialDays[day];
+      const rand = Math.random() * 100;
+
+      // Stufe 3: High-Gewinn
+      if (rand < odds.high) {
+        const chosen = pickSmartFromPool(PRIZES.high);
+        return { tier: 3, tierLabel: "👑 HIGH-GEWINN", ...chosen };
+      }
+
+      // Stufe 2: Mid-Gewinn
+      if (rand < odds.high + odds.mid) {
+        // Sonderregel Adventssonntage (6., 13., 20. Dezember): Indisch bestellen!
+        if (specialInfo && specialInfo.isAdventSunday) {
+          return { tier: 2, tierLabel: "🕯️ ADVENTS-GENUSS", ...PRIZES.adventSundayMid };
+        }
+        const chosen = pickSmartFromPool(PRIZES.mid);
+        return { tier: 2, tierLabel: "✨ WOHLFÜHL-GEWINN", ...chosen };
+      }
+
+      // Stufe 1: Basis-Gewinn (Sweet Treats)
+      const chosen = pickSmartFromPool(PRIZES.basis);
+      return { tier: 1, tierLabel: "🍫 SWEET TREAT", ...chosen };
+    }
+
+    function confirmBetAndStartScratch() {
+      if (appState.points < currentBet && appState.points >= CONFIG.minBet) {
+        showToast("Nicht genug Punkte für diesen Einsatz! 🪙");
+        return;
+      }
+
+      // Punkte abziehen (falls Guthaben 0 sein sollte, darf sie trotzdem kostenlos mit Basis-Chance spielen)
+      const spent = Math.min(appState.points, currentBet);
+      appState.points -= spent;
+      saveState();
+
+      selectedPrizeForScratch = drawPrize(activeDay, spent);
+
+      closeModal('bet-modal');
+      setupScratchCard(activeDay, selectedPrizeForScratch);
+      openModal('scratch-modal');
+    }
+
+    /* ============================================================================
+       INTERAKTIVES HTML5-CANVAS RUBBELLOS
+       ============================================================================ */
+    function setupScratchCard(day, prize) {
+      const specialInfo = CONFIG.specialDays[day];
+      document.getElementById('scratch-card-header').textContent = specialInfo
+        ? `${specialInfo.label} • Türchen ${day}`
+        : `Türchen Nr. ${day}`;
+
+      document.getElementById('prize-icon').textContent = prize.icon;
+      document.getElementById('prize-title').textContent = prize.title;
+      document.getElementById('prize-detail').textContent = prize.desc;
+      document.getElementById('prize-category').textContent = prize.tierLabel;
+
+      updateScratchProgress(0);
+      const actionBtn = document.getElementById('scratch-action-container');
+      actionBtn.classList.add('opacity-0', 'pointer-events-none');
+      actionBtn.innerHTML = `
+        <button onclick="claimPrizeAndClose()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-200 text-pine-950 font-bold text-sm shadow-xl hover:brightness-110 transition flex items-center justify-center gap-2">
+          <span>💖 In meine Schatzkiste legen</span>
+        </button>
+      `;
+
+      scratchCanvas = document.getElementById('scratch-canvas');
+      scratchCanvas.style.opacity = '1';
+      scratchCtx = scratchCanvas.getContext('2d');
+
+      const rect = scratchCanvas.parentElement.getBoundingClientRect();
+      scratchCanvas.width = rect.width || 340;
+      scratchCanvas.height = rect.height || 255;
+
+      paintScratchCover();
+      initScratchEvents();
+    }
+
+    function paintScratchCover() {
+      const w = scratchCanvas.width;
+      const h = scratchCanvas.height;
+
+      scratchCtx.globalCompositeOperation = 'source-over';
+
+      // Champagnergold-Verlauf
+      const grad = scratchCtx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#fcf6ba');
+      grad.addColorStop(0.35, '#c59b27');
+      grad.addColorStop(0.7, '#e5c05d');
+      grad.addColorStop(1, '#9d7713');
+      scratchCtx.fillStyle = grad;
+      scratchCtx.fillRect(0, 0, w, h);
+
+      // Edle Glitzerpunkte
+      scratchCtx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      for (let i = 0; i < 50; i++) {
+        const x = (i * 41) % w;
+        const y = (i * 31) % h;
+        scratchCtx.beginPath();
+        scratchCtx.arc(x, y, 3 + (i % 4) * 1.5, 0, Math.PI * 2);
+        scratchCtx.fill();
+      }
+
+      // Beschriftung
+      scratchCtx.font = "bold 17px 'Playfair Display', serif";
+      scratchCtx.fillStyle = '#3b2603';
+      scratchCtx.textAlign = 'center';
+      scratchCtx.fillText("Hier frei rubbeln ✨", w / 2, h / 2 - 8);
+      scratchCtx.font = "11px 'Plus Jakarta Sans', sans-serif";
+      scratchCtx.fillStyle = '#573a06';
+      scratchCtx.fillText("Mit Finger oder Maus über das Gold fahren", w / 2, h / 2 + 15);
+    }
+
+    function initScratchEvents() {
+      let isDrawing = false;
+
+      function getPos(e) {
+        const rect = scratchCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function scratch(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+
+        scratchCtx.globalCompositeOperation = 'destination-out';
+        scratchCtx.beginPath();
+        scratchCtx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
+        scratchCtx.fill();
+
+        checkScratchProgress();
+      }
+
+      function startScratch(e) {
+        isDrawing = true;
+        scratch(e);
+      }
+
+      function stopScratch() {
+        isDrawing = false;
+      }
+
+      scratchCanvas.onmousedown = startScratch;
+      window.onmousemove = scratch;
+      window.onmouseup = stopScratch;
+
+      scratchCanvas.ontouchstart = startScratch;
+      window.ontouchmove = scratch;
+      window.ontouchend = stopScratch;
+    }
+
+    function checkScratchProgress() {
+      const w = scratchCanvas.width;
+      const h = scratchCanvas.height;
+      const imageData = scratchCtx.getImageData(0, 0, w, h);
+      const data = imageData.data;
+      let clearPixels = 0;
+      const totalSampled = data.length / 16;
+
+      for (let i = 3; i < data.length; i += 16) {
+        if (data[i] === 0) clearPixels++;
+      }
+
+      const percent = Math.min(100, Math.round((clearPixels / totalSampled) * 100));
+      updateScratchProgress(percent);
+
+      if (percent >= 45 && !isRevealing) {
+        isRevealing = true;
+        revealPrizeFull();
+      }
+    }
+
+    function updateScratchProgress(percent) {
+      document.getElementById('scratch-progress-text').textContent = `${percent}%`;
+      document.getElementById('scratch-progress-bar').style.width = `${percent}%`;
+    }
+
+    function revealPrizeFull() {
+      let alpha = 1.0;
+      const fadeInterval = setInterval(() => {
+        alpha -= 0.14;
+        if (alpha <= 0) {
+          clearInterval(fadeInterval);
+          scratchCtx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+          scratchCanvas.style.opacity = '0';
+          updateScratchProgress(100);
+          fireCelebration();
+
+          const actionBtn = document.getElementById('scratch-action-container');
+          actionBtn.classList.remove('opacity-0', 'pointer-events-none');
+          isRevealing = false;
+        } else {
+          scratchCanvas.style.opacity = alpha;
+        }
+      }, 30);
+    }
+
+    function fireCelebration() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 90,
+          spread: 75,
+          origin: { y: 0.6 },
+          colors: ['#fcf6ba', '#e5c05d', '#6d1624', '#ffffff']
+        });
+      }
+    }
+
+    function claimPrizeAndClose() {
+      if (!appState.openedDays[activeDay]) {
+        appState.openedDays[activeDay] = {
+          day: activeDay,
+          prize: selectedPrizeForScratch,
+          date: new Date().toLocaleDateString('de-DE'),
+          pointsSpent: currentBet,
+          redeemed: false
+        };
+        saveState();
+      }
+
+      closeModal('scratch-modal');
+      renderCalendar();
+      renderTreasureChest();
+      showToast(`✨ Dein Gewinn für Türchen ${activeDay} liegt jetzt unten in deiner Schatzkiste!`);
+    }
+
+    function showWonPrizePreview(day, prize) {
+      const specialInfo = CONFIG.specialDays[day];
+      document.getElementById('scratch-card-header').textContent = specialInfo
+        ? `${specialInfo.label} • Türchen ${day}`
+        : `Türchen Nr. ${day}`;
+
+      document.getElementById('prize-icon').textContent = prize.icon;
+      document.getElementById('prize-title').textContent = prize.title;
+      document.getElementById('prize-detail').textContent = prize.desc;
+      document.getElementById('prize-category').textContent = prize.tierLabel || "Dein Gewinn";
+
+      scratchCanvas = document.getElementById('scratch-canvas');
+      scratchCtx = scratchCanvas.getContext('2d');
+      scratchCtx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+      scratchCanvas.style.opacity = '0';
+      updateScratchProgress(100);
+
+      const actionBtn = document.getElementById('scratch-action-container');
+      actionBtn.classList.remove('opacity-0', 'pointer-events-none');
+      actionBtn.innerHTML = `
+        <button onclick="closeModal('scratch-modal')" class="w-full py-3 px-4 rounded-2xl bg-pine-900 border border-gold-400/40 text-gold-200 font-bold text-sm hover:bg-pine-800 transition">
+          Schließen
+        </button>
+      `;
+
+      openModal('scratch-modal');
+    }
+
+    /* ============================================================================
+       SCHATZKISTE (GUTSCHEINE ANZEIGEN & ALS EINGELÖST ABHAKEN)
+       ============================================================================ */
+    function renderTreasureChest() {
+      const container = document.getElementById('treasure-chest-list');
+      container.innerHTML = '';
+
+      const items = Object.values(appState.openedDays).sort((a, b) => a.day - b.day);
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-8 text-amber-300/60 bg-pine-950/40 rounded-2xl border border-amber-900/30">
+            <span class="text-4xl block mb-2">🎁</span>
+            <p class="text-sm font-medium">Deine Schatzkiste wartet noch auf dein erstes Rubbellos!</p>
+            <p class="text-xs mt-1">Klicke oben auf ein Türchen, um deinen ersten Gutschein freizurubbeln.</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach(item => {
+        const isRedeemed = !!item.redeemed;
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
+          isRedeemed
+            ? 'bg-pine-950/50 border-amber-900/30 opacity-65'
+            : 'bg-pine-900/70 border-gold-400/35 hover:border-gold-400/60'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3.5">
+            <span class="text-3xl mt-0.5 select-none">${item.prize.icon}</span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] bg-gold-400/20 text-gold-300 border border-gold-400/40 px-2 py-0.5 rounded-md font-bold">
+                  Türchen ${item.day}
+                </span>
+                <span class="text-[11px] text-amber-200/50">${item.pointsSpent} Punkte</span>
+              </div>
+              <h4 class="font-bold text-sm sm:text-base mt-1 ${isRedeemed ? 'line-through text-amber-200/50' : 'text-white'}">
+                ${item.prize.title}
+              </h4>
+              <p class="text-xs text-amber-200/70 mt-0.5 leading-relaxed ${isRedeemed ? 'line-through opacity-70' : ''}">
+                ${item.prize.desc}
+              </p>
+            </div>
+          </div>
+
+          <button onclick="toggleVoucherRedeemed(${item.day})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
+            isRedeemed
+              ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/60'
+              : 'bg-burgundy-900/70 border-gold-400/40 text-gold-200 hover:bg-burgundy-800'
+          }">
+            <span>${isRedeemed ? '✓ Eingelöst' : 'Einlösen'}</span>
+          </button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleVoucherRedeemed(day) {
+      if (!appState.openedDays[day]) return;
+      appState.openedDays[day].redeemed = !appState.openedDays[day].redeemed;
+      saveState();
+      renderTreasureChest();
+      if (appState.openedDays[day].redeemed) {
+        showToast("💖 Gutschein als eingelöst markiert!");
+      }
+    }
+
+    /* ============================================================================
+       TESTMODUS, RESET & HILFSFUNKTIONEN
+       ============================================================================ */
+    function toggleTestMode() {
+      appState.testMode = document.getElementById('test-mode-toggle').checked;
+      saveState();
+      renderCalendar();
+      if (appState.testMode) {
+        showToast(`🔓 Testmodus an (Bonus-Tage liegen aktuell auf Tag ${appState.bonusDays.join(' & ')})`);
+      } else {
+        showToast("🔒 Normalmodus aktiv: Es gelten die echten Dezember-2026-Daten.");
+      }
+    }
+
+    function openResetConfirm() {
+      openModal('reset-modal');
+    }
+
+    function executeReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = {
+        points: CONFIG.startPoints,
+        openedDays: {},
+        bonusDays: generateBonusDays(),
+        bonusClaimedDays: [],
+        testMode: document.getElementById('test-mode-toggle').checked
+      };
+      saveState();
+      renderCalendar();
+      renderTreasureChest();
+      closeModal('reset-modal');
+      showToast("✨ Kalender wurde frisch auf 2400 Punkte zurückgesetzt!");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3600);
+    }
+
+    /* ============================================================================
+       SANFTER SCHNEEFALL (HINTERGRUND-CANVAS)
+       ============================================================================ */
+    function initSnow() {
+      const snowCanvas = document.getElementById('snow-canvas');
+      const sCtx = snowCanvas.getContext('2d');
+      let w = snowCanvas.width = window.innerWidth;
+      let h = snowCanvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        w = snowCanvas.width = window.innerWidth;
+        h = snowCanvas.height = window.innerHeight;
+      });
+
+      const flakes = [];
+      const flakeCount = Math.min(65, Math.floor(w / 18));
+
+      for (let i = 0; i < flakeCount; i++) {
+        flakes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.5 + 0.8,
+          d: Math.random() * flakeCount,
+          speed: Math.random() * 0.65 + 0.25,
+          opacity: Math.random() * 0.6 + 0.2
+        });
+      }
+
+      function drawSnow() {
+        sCtx.clearRect(0, 0, w, h);
+        for (let i = 0; i < flakeCount; i++) {
+          const f = flakes[i];
+          sCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          sCtx.beginPath();
+          sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+          sCtx.fill();
+
+          f.y += f.speed;
+          f.x += Math.sin(f.d) * 0.4;
+          f.d += 0.01;
+
+          if (f.y > h) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
+          if (f.x > w) f.x = 0;
+          if (f.x < 0) f.x = w;
+        }
+        requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    }
+
+    // Start-Initialisierung
+    window.onload = function () {
+      loadState();
+      renderCalendar();
+      renderTreasureChest();
+      initSnow();
+    };
+  </script>
+</body>
+</html>
